@@ -591,13 +591,43 @@
             return data;
         }
 
-        async function fetchUsageReport(startDate, endDate, groupBy) {
-            const params = new URLSearchParams({
-                start_date: startDate,
-                end_date: endDate,
-                group_by: groupBy,
+        async function fetchUsageReport(startDate, endDate, groupBys) {
+            // Anthropic Admin API uses starting_at/ending_at (ISO format) and group_by[] array
+            const startISO = startDate + 'T00:00:00Z';
+            const endISO = endDate + 'T23:59:59Z';
+            let qs = `starting_at=${encodeURIComponent(startISO)}&ending_at=${encodeURIComponent(endISO)}`;
+            (Array.isArray(groupBys) ? groupBys : [groupBys]).forEach(g => {
+                qs += `&group_by[]=${g}`;
             });
-            return apiCall(`/v1/organizations/usage?${params}`);
+
+            // Paginate to get all data
+            let allData = [];
+            let nextPage = null;
+            do {
+                const pageQs = nextPage ? qs + `&page=${nextPage}` : qs;
+                const resp = await apiCall(`/v1/organizations/usage_report/messages?${pageQs}`);
+                if (resp.data) allData = allData.concat(resp.data);
+                nextPage = resp.has_more ? resp.next_page : null;
+            } while (nextPage);
+
+            return { data: allData };
+        }
+
+        async function fetchCostReport(startDate, endDate) {
+            const startISO = startDate + 'T00:00:00Z';
+            const endISO = endDate + 'T23:59:59Z';
+            let qs = `starting_at=${encodeURIComponent(startISO)}&ending_at=${encodeURIComponent(endISO)}`;
+
+            let allData = [];
+            let nextPage = null;
+            do {
+                const pageQs = nextPage ? qs + `&page=${nextPage}` : qs;
+                const resp = await apiCall(`/v1/organizations/cost_report?${pageQs}`);
+                if (resp.data) allData = allData.concat(resp.data);
+                nextPage = resp.has_more ? resp.next_page : null;
+            } while (nextPage);
+
+            return { data: allData };
         }
 
         async function fetchApiKeys() {
@@ -630,24 +660,31 @@
 
             try {
                 if (state.keyType === 'admin') {
-                    // Fetch all data in parallel
-                    const [dailyUsage, modelUsage, keysData] = await Promise.all([
-                        fetchUsageReport(start, end, 'date'),
-                        fetchUsageReport(start, end, 'model'),
+                    const [dailyUsage, modelUsage, costReport, keysData] = await Promise.all([
+                        fetchUsageReport(start, end, []),
+                        fetchUsageReport(start, end, ['model']),
+                        fetchCostReport(start, end).catch(() => null),
                         fetchApiKeys().catch(() => null),
                     ]);
 
-                    renderSummary(dailyUsage, modelUsage);
-                    renderUsageChart(dailyUsage, range);
-                    renderDonutChart(modelUsage);
+                    // Flatten the time-bucketed response format
+                    // API returns: { data: [{ starting_at, ending_at, results: [...] }, ...] }
+                    const flatDaily = flattenUsageData(dailyUsage.data);
+                    const flatModel = flattenUsageData(modelUsage.data);
+                    const flatCost = costReport ? flattenCostData(costReport.data) : [];
+
+                    renderSummary(flatDaily, flatModel, flatCost);
+                    lastTimeBuckets = dailyUsage.data;
+                    renderUsageChart(lastTimeBuckets, range);
+                    renderDonutChart(flatModel);
 
                     if (keysData) {
                         renderApiKeysTable(keysData);
                     }
 
-                    addActivity('success', `데이터 로드 완료 (${start} ~ ${end})`);
+                    const totalTokens = flatDaily.reduce((s, d) => s + (d.input_tokens || 0) + (d.output_tokens || 0), 0);
+                    addActivity('success', `데이터 로드 완료: ${formatTokens(totalTokens)} tokens (${start} ~ ${end})`);
                 } else {
-                    // Regular key: test with a simple count call
                     addActivity('warn', '일반 API 키는 사용량 조회가 제한됩니다. Admin 키를 사용하세요.');
                     renderRegularKeyView();
                 }
@@ -657,33 +694,67 @@
             }
         }
 
-        function renderSummary(dailyUsage, modelUsage) {
-            const data = dailyUsage.data || [];
+        // Flatten time-bucketed usage response into flat array of results
+        function flattenUsageData(buckets) {
+            const results = [];
+            (buckets || []).forEach(bucket => {
+                (bucket.results || []).forEach(r => {
+                    results.push({
+                        ...r,
+                        date: bucket.starting_at.split('T')[0],
+                    });
+                });
+            });
+            return results;
+        }
+
+        // Flatten cost report data
+        function flattenCostData(buckets) {
+            const results = [];
+            (buckets || []).forEach(bucket => {
+                (bucket.results || []).forEach(r => {
+                    results.push({
+                        ...r,
+                        date: bucket.starting_at.split('T')[0],
+                    });
+                });
+            });
+            return results;
+        }
+
+        function renderSummary(flatDaily, flatModel, flatCost) {
             let totalInput = 0, totalOutput = 0;
 
-            data.forEach(d => {
+            flatDaily.forEach(d => {
                 totalInput += (d.input_tokens || 0) + (d.input_cached_read_tokens || 0) + (d.input_cached_create_tokens || 0);
                 totalOutput += d.output_tokens || 0;
             });
 
-            document.getElementById('totalInput').textContent = formatTokens(totalInput);
+            document.getElementById('totalInput').textContent = totalInput > 0 ? formatTokens(totalInput) : '0';
             document.getElementById('totalInputSub').innerHTML = `<span>${totalInput.toLocaleString()} tokens</span>`;
 
-            document.getElementById('totalOutput').textContent = formatTokens(totalOutput);
+            document.getElementById('totalOutput').textContent = totalOutput > 0 ? formatTokens(totalOutput) : '0';
             document.getElementById('totalOutputSub').innerHTML = `<span>${totalOutput.toLocaleString()} tokens</span>`;
 
-            // Estimate cost based on models
-            const modelData = (modelUsage.data || []);
+            // Use cost report if available, otherwise estimate
             let totalCost = 0;
-            modelData.forEach(d => {
-                const input = (d.input_tokens || 0) + (d.input_cached_read_tokens || 0) + (d.input_cached_create_tokens || 0);
-                const output = d.output_tokens || 0;
-                const prices = getModelPricing(d.model || '');
-                totalCost += (input / 1_000_000) * prices.input + (output / 1_000_000) * prices.output;
-            });
-
-            document.getElementById('totalCost').textContent = '$' + totalCost.toFixed(2);
-            document.getElementById('totalCostSub').innerHTML = `<span>모델별 가격 기준 추정</span>`;
+            if (flatCost.length > 0) {
+                flatCost.forEach(d => {
+                    // Cost API returns costs in cents as decimal strings
+                    totalCost += parseFloat(d.cost_cents || d.total_cost_cents || 0) / 100;
+                });
+                document.getElementById('totalCost').textContent = '$' + totalCost.toFixed(2);
+                document.getElementById('totalCostSub').innerHTML = `<span>실제 비용 (Cost API)</span>`;
+            } else {
+                flatModel.forEach(d => {
+                    const input = (d.input_tokens || 0) + (d.input_cached_read_tokens || 0) + (d.input_cached_create_tokens || 0);
+                    const output = d.output_tokens || 0;
+                    const prices = getModelPricing(d.model || '');
+                    totalCost += (input / 1_000_000) * prices.input + (output / 1_000_000) * prices.output;
+                });
+                document.getElementById('totalCost').textContent = '$' + totalCost.toFixed(2);
+                document.getElementById('totalCostSub').innerHTML = `<span>모델별 가격 기준 추정</span>`;
+            }
 
             // API keys count
             if (state.apiKeys.length > 0) {
@@ -712,7 +783,7 @@
             return { input: 3, output: 15 };
         }
 
-        function renderUsageChart(usageData, range) {
+        function renderUsageChart(timeBuckets, range) {
             const canvas = document.getElementById('usageChart');
             const ctx = canvas.getContext('2d');
             const dpr = window.devicePixelRatio || 1;
@@ -729,8 +800,10 @@
 
             ctx.clearRect(0, 0, w, h);
 
-            const data = usageData.data || [];
-            if (data.length === 0) {
+            const buckets = timeBuckets || [];
+            const hasData = buckets.some(b => (b.results || []).length > 0);
+
+            if (buckets.length === 0) {
                 ctx.fillStyle = '#8b8fa3';
                 ctx.font = '14px -apple-system, sans-serif';
                 ctx.textAlign = 'center';
@@ -738,13 +811,43 @@
                 return;
             }
 
-            // Aggregate by date
+            if (!hasData) {
+                // Show date axis with zero line
+                const dates = buckets.map(b => b.starting_at.split('T')[0]);
+                ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+                ctx.beginPath();
+                ctx.moveTo(padding.left, padding.top + chartH);
+                ctx.lineTo(w - padding.right, padding.top + chartH);
+                ctx.stroke();
+
+                ctx.fillStyle = '#8b8fa3';
+                ctx.font = '11px -apple-system, sans-serif';
+                ctx.textAlign = 'center';
+                const step = Math.max(1, Math.floor(dates.length / 8));
+                dates.forEach((d, i) => {
+                    if (i % step === 0) {
+                        const x = padding.left + (chartW / Math.max(dates.length - 1, 1)) * i;
+                        const parts = d.split('-');
+                        ctx.fillText(`${parts[1]}/${parts[2]}`, x, h - padding.bottom + 20);
+                    }
+                });
+
+                ctx.font = '13px -apple-system, sans-serif';
+                ctx.fillText('아직 API 사용 기록이 없습니다', w / 2, h / 2 - 10);
+                ctx.font = '11px -apple-system, sans-serif';
+                ctx.fillText('API 호출 후 데이터가 표시됩니다 (최대 5분 지연)', w / 2, h / 2 + 10);
+                return;
+            }
+
+            // Aggregate each time bucket into date -> { input, output }
             const byDate = {};
-            data.forEach(d => {
-                const date = d.date || d.snapshot_date;
+            buckets.forEach(bucket => {
+                const date = bucket.starting_at.split('T')[0];
                 if (!byDate[date]) byDate[date] = { input: 0, output: 0 };
-                byDate[date].input += (d.input_tokens || 0) + (d.input_cached_read_tokens || 0) + (d.input_cached_create_tokens || 0);
-                byDate[date].output += d.output_tokens || 0;
+                (bucket.results || []).forEach(r => {
+                    byDate[date].input += (r.input_tokens || 0) + (r.input_cached_read_tokens || 0) + (r.input_cached_create_tokens || 0);
+                    byDate[date].output += r.output_tokens || 0;
+                });
             });
 
             const dates = Object.keys(byDate).sort();
@@ -852,13 +955,17 @@
             ctx.stroke();
         }
 
-        function renderDonutChart(modelUsage) {
-            const data = modelUsage.data || [];
-            if (data.length === 0) return;
+        function renderDonutChart(flatModelData) {
+            if (flatModelData.length === 0) {
+                const legendEl = document.getElementById('donutLegend');
+                legendEl.innerHTML = '<div style="text-align:center;color:var(--text-secondary);font-size:13px">사용 데이터 없음</div>';
+                document.getElementById('donutTotal').textContent = '0';
+                return;
+            }
 
             // Aggregate by model
             const byModel = {};
-            data.forEach(d => {
+            flatModelData.forEach(d => {
                 const model = d.model || 'unknown';
                 if (!byModel[model]) byModel[model] = 0;
                 byModel[model] += (d.input_tokens || 0) + (d.output_tokens || 0) + (d.input_cached_read_tokens || 0) + (d.input_cached_create_tokens || 0);
@@ -972,6 +1079,9 @@
                 </div>
             `).join('');
         }
+
+        // Store last fetched data for redraw on resize
+        let lastTimeBuckets = [];
 
         // ====== Helpers ======
         function formatTokens(num) {
@@ -1124,8 +1234,8 @@
         });
 
         window.addEventListener('resize', () => {
-            if (state.connected && state.usageData) {
-                // Redraw charts on resize
+            if (state.connected && lastTimeBuckets.length > 0) {
+                renderUsageChart(lastTimeBuckets, state.currentRange);
             }
         });
     </script>
