@@ -381,6 +381,117 @@
             .main { padding: 16px; }
             .summary-grid { grid-template-columns: 1fr; }
         }
+
+        /* Team Management */
+        .modal-overlay {
+            display: none;
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 600px; width: 90%;
+            max-height: 85vh; overflow-y: auto;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal h2 { font-size: 20px; margin-bottom: 20px; }
+        .modal-close {
+            float: right; background: none; border: none;
+            color: var(--text-secondary); font-size: 20px; cursor: pointer;
+            padding: 4px 8px; border-radius: 4px;
+        }
+        .modal-close:hover { color: var(--text-primary); background: var(--bg-card-hover); }
+
+        .team-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+
+        .team-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .team-item:hover { border-color: var(--accent-blue); }
+        .team-item.selected { border-color: var(--accent-blue); background: rgba(79, 140, 255, 0.08); }
+
+        .team-info { display: flex; align-items: center; gap: 12px; flex: 1; cursor: pointer; }
+        .team-avatar {
+            width: 36px; height: 36px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; font-weight: 700; color: white;
+        }
+        .team-details h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+        .team-details span { font-size: 12px; color: var(--text-secondary); }
+
+        .team-actions-btns { display: flex; gap: 6px; }
+        .team-actions-btns button {
+            background: none; border: 1px solid var(--border-color);
+            color: var(--text-secondary); padding: 4px 10px;
+            border-radius: 6px; font-size: 12px; cursor: pointer;
+        }
+        .team-actions-btns button:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+        .team-actions-btns button.btn-danger:hover { color: var(--accent-red); border-color: var(--accent-red); }
+
+        .team-form { display: flex; flex-direction: column; gap: 14px; }
+        .team-form .input-group { margin-bottom: 0; }
+
+        .member-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+        .member-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 12px; background: var(--bg-primary);
+            border: 1px solid var(--border-color); border-radius: 8px;
+        }
+        .member-item .member-info { display: flex; align-items: center; gap: 10px; }
+        .member-item .member-avatar {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--accent-purple); display: flex;
+            align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 600; color: white;
+        }
+        .member-item .member-name { font-size: 13px; }
+        .member-item .member-role {
+            font-size: 11px; color: var(--text-secondary);
+            padding: 2px 8px; background: rgba(139,143,163,0.1);
+            border-radius: 4px;
+        }
+        .member-remove {
+            background: none; border: none; color: var(--text-secondary);
+            cursor: pointer; font-size: 14px; padding: 2px 6px; border-radius: 4px;
+        }
+        .member-remove:hover { color: var(--accent-red); background: rgba(248,113,113,0.1); }
+
+        .add-member-row { display: flex; gap: 8px; margin-top: 8px; }
+        .add-member-row input { flex: 1; }
+        .add-member-row select { width: 100px; }
+
+        .team-filter {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 16px;
+        }
+        .team-filter label { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+        .team-filter select {
+            padding: 6px 12px; background: var(--bg-card);
+            border: 1px solid var(--border-color); border-radius: 8px;
+            color: var(--text-primary); font-size: 13px; cursor: pointer;
+        }
+
+        .color-picker { display: flex; gap: 6px; flex-wrap: wrap; }
+        .color-option {
+            width: 28px; height: 28px; border-radius: 6px;
+            cursor: pointer; border: 2px solid transparent;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .color-option:hover { transform: scale(1.15); }
+        .color-option.selected { border-color: white; transform: scale(1.15); }
     </style>
 </head>
 <body>
@@ -395,6 +506,7 @@
                 <div class="status-dot"></div>
                 <span id="statusText">미연결</span>
             </div>
+            <button class="btn" onclick="openTeamModal()" id="teamBtn" style="display:none">팀 관리</button>
             <button class="btn" onclick="refreshData()" id="refreshBtn" style="display:none">&#x21bb; 새로고침</button>
             <button class="btn" onclick="showSetup()" id="settingsBtn" style="display:none">설정</button>
         </div>
@@ -446,6 +558,13 @@
 
         <!-- Dashboard -->
         <div class="dashboard" id="dashboard">
+            <div class="team-filter" id="teamFilter" style="display:none">
+                <label>팀 필터:</label>
+                <select id="teamFilterSelect" onchange="onTeamFilterChange()">
+                    <option value="">전체 (모든 팀)</option>
+                </select>
+            </div>
+
             <div class="data-period" id="dataPeriod"></div>
 
             <div class="summary-grid">
@@ -538,6 +657,71 @@
         </div>
     </main>
 
+    <!-- Team Management Modal -->
+    <div class="modal-overlay" id="teamModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeTeamModal()">&times;</button>
+
+            <!-- Team List View -->
+            <div id="teamListView">
+                <h2>팀 관리</h2>
+                <div class="team-list" id="teamList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">&#x1F465;</div>
+                        <div class="empty-state-text">팀이 없습니다. 새 팀을 만들어보세요.</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="showCreateTeamView()" style="width:100%">+ 새 팀 만들기</button>
+            </div>
+
+            <!-- Create/Edit Team View -->
+            <div id="teamFormView" style="display:none">
+                <h2 id="teamFormTitle">새 팀 만들기</h2>
+                <div class="team-form">
+                    <div class="input-group">
+                        <label>팀 이름</label>
+                        <input type="text" id="teamNameInput" placeholder="예: 백엔드 팀" style="font-family:inherit">
+                    </div>
+                    <div class="input-group">
+                        <label>설명</label>
+                        <input type="text" id="teamDescInput" placeholder="팀에 대한 간단한 설명" style="font-family:inherit">
+                    </div>
+                    <div class="input-group">
+                        <label>팀 색상</label>
+                        <div class="color-picker" id="colorPicker">
+                            <div class="color-option selected" data-color="#4f8cff" style="background:#4f8cff" onclick="selectColor(this)"></div>
+                            <div class="color-option" data-color="#a78bfa" style="background:#a78bfa" onclick="selectColor(this)"></div>
+                            <div class="color-option" data-color="#34d399" style="background:#34d399" onclick="selectColor(this)"></div>
+                            <div class="color-option" data-color="#f87171" style="background:#f87171" onclick="selectColor(this)"></div>
+                            <div class="color-option" data-color="#fbbf24" style="background:#fbbf24" onclick="selectColor(this)"></div>
+                            <div class="color-option" data-color="#fb923c" style="background:#fb923c" onclick="selectColor(this)"></div>
+                            <div class="color-option" data-color="#e879f9" style="background:#e879f9" onclick="selectColor(this)"></div>
+                            <div class="color-option" data-color="#22d3ee" style="background:#22d3ee" onclick="selectColor(this)"></div>
+                        </div>
+                    </div>
+
+                    <div class="input-group" id="memberSection">
+                        <label>멤버</label>
+                        <div class="member-list" id="memberList"></div>
+                        <div class="add-member-row">
+                            <input type="text" id="newMemberName" placeholder="멤버 이름" style="font-family:inherit">
+                            <select id="newMemberRole" style="font-family:inherit">
+                                <option value="member">멤버</option>
+                                <option value="admin">관리자</option>
+                            </select>
+                            <button class="btn" onclick="addMemberToForm()">추가</button>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;gap:8px;margin-top:8px">
+                        <button class="btn" onclick="showTeamListView()">취소</button>
+                        <button class="btn btn-primary" onclick="saveTeam()" style="flex:1" id="saveTeamBtn">팀 생성</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ====== State ======
         let state = {
@@ -549,6 +733,11 @@
             apiKeys: [],
             activities: [],
             currentRange: '7d',
+            teams: [],
+            selectedTeamFilter: '',
+            editingTeamId: null,
+            formMembers: [],
+            selectedColor: '#4f8cff',
         };
 
         // Model colors
@@ -1057,10 +1246,14 @@
             document.getElementById('dashboard').style.display = 'block';
             document.getElementById('refreshBtn').style.display = '';
             document.getElementById('settingsBtn').style.display = '';
+            document.getElementById('teamBtn').style.display = '';
 
             const badge = document.getElementById('statusBadge');
             badge.className = 'status-badge connected';
             document.getElementById('statusText').textContent = '연결됨';
+
+            loadTeams();
+            updateTeamFilter();
         }
 
         function showSetup() {
@@ -1068,6 +1261,7 @@
             document.getElementById('dashboard').style.display = 'none';
             document.getElementById('refreshBtn').style.display = 'none';
             document.getElementById('settingsBtn').style.display = 'none';
+            document.getElementById('teamBtn').style.display = 'none';
 
             const badge = document.getElementById('statusBadge');
             badge.className = 'status-badge disconnected';
@@ -1100,6 +1294,239 @@
                 info.innerHTML = '<strong>일반 API 키:</strong> API 연결 테스트만 가능합니다. 사용량 데이터를 보려면 Admin API 키가 필요합니다.';
                 input.placeholder = 'sk-ant-api03-...';
             }
+        }
+
+        // ====== Team Management ======
+        function loadTeams() {
+            const saved = localStorage.getItem('tm_teams');
+            state.teams = saved ? JSON.parse(saved) : [];
+        }
+
+        function saveTeams() {
+            localStorage.setItem('tm_teams', JSON.stringify(state.teams));
+        }
+
+        function generateId() {
+            return 'team_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8);
+        }
+
+        function openTeamModal() {
+            loadTeams();
+            showTeamListView();
+            document.getElementById('teamModal').classList.add('active');
+        }
+
+        function closeTeamModal() {
+            document.getElementById('teamModal').classList.remove('active');
+            state.editingTeamId = null;
+        }
+
+        function showTeamListView() {
+            document.getElementById('teamListView').style.display = '';
+            document.getElementById('teamFormView').style.display = 'none';
+            state.editingTeamId = null;
+            renderTeamList();
+        }
+
+        function showCreateTeamView() {
+            state.editingTeamId = null;
+            state.formMembers = [];
+            state.selectedColor = '#4f8cff';
+
+            document.getElementById('teamFormTitle').textContent = '새 팀 만들기';
+            document.getElementById('saveTeamBtn').textContent = '팀 생성';
+            document.getElementById('teamNameInput').value = '';
+            document.getElementById('teamDescInput').value = '';
+            resetColorPicker('#4f8cff');
+            renderFormMembers();
+
+            document.getElementById('teamListView').style.display = 'none';
+            document.getElementById('teamFormView').style.display = '';
+        }
+
+        function showEditTeamView(teamId) {
+            const team = state.teams.find(t => t.id === teamId);
+            if (!team) return;
+
+            state.editingTeamId = teamId;
+            state.formMembers = [...team.members];
+            state.selectedColor = team.color;
+
+            document.getElementById('teamFormTitle').textContent = '팀 수정';
+            document.getElementById('saveTeamBtn').textContent = '저장';
+            document.getElementById('teamNameInput').value = team.name;
+            document.getElementById('teamDescInput').value = team.description || '';
+            resetColorPicker(team.color);
+            renderFormMembers();
+
+            document.getElementById('teamListView').style.display = 'none';
+            document.getElementById('teamFormView').style.display = '';
+        }
+
+        function resetColorPicker(color) {
+            document.querySelectorAll('.color-option').forEach(el => {
+                el.classList.toggle('selected', el.dataset.color === color);
+            });
+        }
+
+        function selectColor(el) {
+            state.selectedColor = el.dataset.color;
+            document.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function renderTeamList() {
+            const container = document.getElementById('teamList');
+
+            if (state.teams.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">&#x1F465;</div>
+                        <div class="empty-state-text">팀이 없습니다. 새 팀을 만들어보세요.</div>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = state.teams.map(team => `
+                <div class="team-item" id="team-${team.id}">
+                    <div class="team-info" onclick="showEditTeamView('${team.id}')">
+                        <div class="team-avatar" style="background:${team.color}">${team.name.charAt(0).toUpperCase()}</div>
+                        <div class="team-details">
+                            <h4>${escapeHtml(team.name)}</h4>
+                            <span>${team.members.length}명 · ${escapeHtml(team.description || '설명 없음')}</span>
+                        </div>
+                    </div>
+                    <div class="team-actions-btns">
+                        <button onclick="showEditTeamView('${team.id}')">수정</button>
+                        <button class="btn-danger" onclick="deleteTeam('${team.id}')">삭제</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderFormMembers() {
+            const container = document.getElementById('memberList');
+
+            if (state.formMembers.length === 0) {
+                container.innerHTML = '<div style="font-size:13px;color:var(--text-secondary);padding:8px 0">아직 멤버가 없습니다</div>';
+                return;
+            }
+
+            container.innerHTML = state.formMembers.map((m, i) => `
+                <div class="member-item">
+                    <div class="member-info">
+                        <div class="member-avatar">${m.name.charAt(0).toUpperCase()}</div>
+                        <span class="member-name">${escapeHtml(m.name)}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px">
+                        <span class="member-role">${m.role === 'admin' ? '관리자' : '멤버'}</span>
+                        <button class="member-remove" onclick="removeMemberFromForm(${i})">&times;</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addMemberToForm() {
+            const nameInput = document.getElementById('newMemberName');
+            const roleSelect = document.getElementById('newMemberRole');
+            const name = nameInput.value.trim();
+
+            if (!name) return;
+
+            state.formMembers.push({ name, role: roleSelect.value });
+            nameInput.value = '';
+            renderFormMembers();
+        }
+
+        function removeMemberFromForm(index) {
+            state.formMembers.splice(index, 1);
+            renderFormMembers();
+        }
+
+        function saveTeam() {
+            const name = document.getElementById('teamNameInput').value.trim();
+            const description = document.getElementById('teamDescInput').value.trim();
+
+            if (!name) {
+                alert('팀 이름을 입력하세요.');
+                return;
+            }
+
+            if (state.editingTeamId) {
+                // Update existing team
+                const team = state.teams.find(t => t.id === state.editingTeamId);
+                if (team) {
+                    team.name = name;
+                    team.description = description;
+                    team.color = state.selectedColor;
+                    team.members = [...state.formMembers];
+                    team.updatedAt = new Date().toISOString();
+                    addActivity('success', `팀 "${name}" 수정 완료`);
+                }
+            } else {
+                // Create new team
+                const newTeam = {
+                    id: generateId(),
+                    name,
+                    description,
+                    color: state.selectedColor,
+                    members: [...state.formMembers],
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                };
+                state.teams.push(newTeam);
+                addActivity('success', `새 팀 "${name}" 생성 완료`);
+            }
+
+            saveTeams();
+            updateTeamFilter();
+            showTeamListView();
+        }
+
+        function deleteTeam(teamId) {
+            const team = state.teams.find(t => t.id === teamId);
+            if (!team) return;
+
+            if (!confirm(`"${team.name}" 팀을 삭제하시겠습니까?`)) return;
+
+            state.teams = state.teams.filter(t => t.id !== teamId);
+            saveTeams();
+            updateTeamFilter();
+            addActivity('info', `팀 "${team.name}" 삭제됨`);
+            renderTeamList();
+        }
+
+        function updateTeamFilter() {
+            const select = document.getElementById('teamFilterSelect');
+            const currentVal = select.value;
+
+            select.innerHTML = '<option value="">전체 (모든 팀)</option>';
+            state.teams.forEach(team => {
+                const opt = document.createElement('option');
+                opt.value = team.id;
+                opt.textContent = team.name;
+                select.appendChild(opt);
+            });
+
+            // Restore previous selection if still valid
+            if (state.teams.find(t => t.id === currentVal)) {
+                select.value = currentVal;
+            }
+
+            document.getElementById('teamFilter').style.display = state.teams.length > 0 ? 'flex' : 'none';
+        }
+
+        function onTeamFilterChange() {
+            state.selectedTeamFilter = document.getElementById('teamFilterSelect').value;
+            if (state.connected) {
+                loadDashboardData();
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
         }
 
         // ====== Init ======
