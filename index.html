@@ -5,11 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Token Monitoring Dashboard</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
             --bg-primary: #0f1117;
@@ -33,7 +29,6 @@
             min-height: 100vh;
         }
 
-        /* Header */
         .header {
             background: var(--bg-secondary);
             border-bottom: 1px solid var(--border-color);
@@ -43,65 +38,48 @@
             justify-content: space-between;
         }
 
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
 
         .logo {
-            width: 36px;
-            height: 36px;
+            width: 36px; height: 36px;
             background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
             border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; font-weight: bold;
         }
 
-        .header-title {
-            font-size: 20px;
-            font-weight: 700;
-        }
-
-        .header-title span {
-            color: var(--accent-blue);
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
+        .header-title { font-size: 20px; font-weight: 700; }
+        .header-title span { color: var(--accent-blue); }
+        .header-right { display: flex; align-items: center; gap: 12px; }
 
         .status-badge {
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            display: flex; align-items: center; gap: 6px;
+            padding: 6px 14px; border-radius: 20px; font-size: 13px;
+        }
+
+        .status-badge.connected {
             background: rgba(52, 211, 153, 0.1);
             border: 1px solid rgba(52, 211, 153, 0.3);
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 13px;
             color: var(--accent-green);
         }
 
+        .status-badge.disconnected {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            color: var(--accent-red);
+        }
+
         .status-dot {
-            width: 8px;
-            height: 8px;
-            background: var(--accent-green);
-            border-radius: 50%;
+            width: 8px; height: 8px; border-radius: 50%;
             animation: pulse 2s infinite;
         }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.4; }
-        }
+        .connected .status-dot { background: var(--accent-green); }
+        .disconnected .status-dot { background: var(--accent-red); }
 
-        .refresh-btn {
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        .btn {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             color: var(--text-primary);
@@ -112,18 +90,112 @@
             transition: background 0.2s;
         }
 
-        .refresh-btn:hover {
-            background: var(--bg-card-hover);
+        .btn:hover { background: var(--bg-card-hover); }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
         }
 
-        /* Main Layout */
-        .main {
-            padding: 24px 32px;
-            max-width: 1400px;
-            margin: 0 auto;
+        .btn-primary:hover { background: #3d7ae6; }
+
+        .main { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
+
+        /* Setup Screen */
+        .setup-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 70px);
         }
 
-        /* Summary Cards */
+        .setup-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 520px;
+            width: 100%;
+        }
+
+        .setup-box h2 { margin-bottom: 8px; font-size: 22px; }
+
+        .setup-box p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .input-group { margin-bottom: 20px; }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group select {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .input-hint {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        .key-type-info {
+            background: rgba(79, 140, 255, 0.08);
+            border: 1px solid rgba(79, 140, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .key-type-info strong { color: var(--accent-blue); }
+
+        .setup-error {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: var(--accent-red);
+            display: none;
+        }
+
+        .setup-actions { display: flex; gap: 10px; }
+
+        /* Dashboard */
+        .dashboard { display: none; }
+
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -139,43 +211,26 @@
             transition: transform 0.2s, border-color 0.2s;
         }
 
-        .summary-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--accent-blue);
-        }
+        .summary-card:hover { transform: translateY(-2px); border-color: var(--accent-blue); }
 
         .summary-label {
-            font-size: 13px;
-            color: var(--text-secondary);
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;
+            display: flex; align-items: center; gap: 6px;
         }
 
-        .summary-value {
-            font-size: 28px;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
+        .summary-value { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
 
         .summary-sub {
-            font-size: 12px;
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            gap: 4px;
+            font-size: 12px; color: var(--text-secondary);
+            display: flex; align-items: center; gap: 4px;
         }
 
         .trend-up { color: var(--accent-green); }
         .trend-down { color: var(--accent-red); }
 
-        /* Charts Section */
         .charts-grid {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 16px;
-            margin-bottom: 24px;
+            display: grid; grid-template-columns: 2fr 1fr;
+            gap: 16px; margin-bottom: 24px;
         }
 
         .card {
@@ -186,312 +241,129 @@
         }
 
         .card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            display: flex; align-items: center; justify-content: space-between;
             margin-bottom: 16px;
         }
 
-        .card-title {
-            font-size: 15px;
-            font-weight: 600;
-        }
-
-        .card-actions {
-            display: flex;
-            gap: 4px;
-        }
+        .card-title { font-size: 15px; font-weight: 600; }
+        .card-actions { display: flex; gap: 4px; }
 
         .time-btn {
             background: transparent;
             border: 1px solid var(--border-color);
             color: var(--text-secondary);
-            padding: 4px 12px;
-            border-radius: 6px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
+            padding: 4px 12px; border-radius: 6px;
+            font-size: 12px; cursor: pointer; transition: all 0.2s;
         }
 
-        .time-btn.active {
-            background: var(--accent-blue);
-            border-color: var(--accent-blue);
-            color: white;
-        }
+        .time-btn.active { background: var(--accent-blue); border-color: var(--accent-blue); color: white; }
+        .time-btn:hover:not(.active) { border-color: var(--text-secondary); color: var(--text-primary); }
 
-        .time-btn:hover:not(.active) {
-            border-color: var(--text-secondary);
-            color: var(--text-primary);
-        }
+        .chart-container { position: relative; height: 280px; }
+        canvas { width: 100% !important; height: 100% !important; }
 
-        /* Canvas Chart */
-        .chart-container {
-            position: relative;
-            height: 280px;
-        }
-
-        canvas {
-            width: 100% !important;
-            height: 100% !important;
-        }
-
-        /* Donut Chart */
-        .donut-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .donut-wrapper {
-            position: relative;
-            width: 180px;
-            height: 180px;
-        }
+        .donut-container { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+        .donut-wrapper { position: relative; width: 180px; height: 180px; }
 
         .donut-center {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); text-align: center;
         }
 
-        .donut-center-value {
-            font-size: 24px;
-            font-weight: 700;
-        }
+        .donut-center-value { font-size: 24px; font-weight: 700; }
+        .donut-center-label { font-size: 11px; color: var(--text-secondary); }
+        .donut-legend { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 
-        .donut-center-label {
-            font-size: 11px;
-            color: var(--text-secondary);
-        }
+        .legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+        .legend-left { display: flex; align-items: center; gap: 8px; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+        .legend-value { font-weight: 600; }
 
-        .donut-legend {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            width: 100%;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 13px;
-        }
-
-        .legend-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .legend-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 3px;
-        }
-
-        .legend-value {
-            font-weight: 600;
-        }
-
-        /* Bottom Grid */
-        .bottom-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-
-        /* API Keys Table */
-        .table-container {
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+        .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
 
         th {
-            text-align: left;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 10px 12px;
+            text-align: left; font-size: 12px; font-weight: 600;
+            color: var(--text-secondary); text-transform: uppercase;
+            letter-spacing: 0.5px; padding: 10px 12px;
             border-bottom: 1px solid var(--border-color);
         }
 
-        td {
-            padding: 12px;
-            font-size: 13px;
-            border-bottom: 1px solid rgba(46, 51, 72, 0.5);
-        }
+        td { padding: 12px; font-size: 13px; border-bottom: 1px solid rgba(46, 51, 72, 0.5); }
+        tr:hover td { background: rgba(79, 140, 255, 0.04); }
+        .key-name { font-weight: 600; }
+        .key-value { font-family: 'Courier New', monospace; font-size: 12px; color: var(--text-secondary); }
 
-        tr:hover td {
-            background: rgba(79, 140, 255, 0.04);
-        }
-
-        .key-name {
-            font-weight: 600;
-        }
-
-        .key-value {
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
-            color: var(--text-secondary);
-        }
-
-        .usage-bar-container {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+        .usage-bar-container { display: flex; align-items: center; gap: 8px; }
 
         .usage-bar {
-            flex: 1;
-            height: 6px;
+            flex: 1; height: 6px;
             background: rgba(255, 255, 255, 0.06);
-            border-radius: 3px;
-            overflow: hidden;
+            border-radius: 3px; overflow: hidden;
         }
 
-        .usage-bar-fill {
-            height: 100%;
-            border-radius: 3px;
-            transition: width 0.6s ease;
-        }
+        .usage-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+        .usage-pct { font-size: 12px; font-weight: 600; min-width: 38px; text-align: right; }
 
-        .usage-pct {
-            font-size: 12px;
-            font-weight: 600;
-            min-width: 38px;
-            text-align: right;
-        }
+        .status-tag { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+        .status-active { background: rgba(52, 211, 153, 0.12); color: var(--accent-green); }
+        .status-warning { background: rgba(251, 191, 36, 0.12); color: var(--accent-yellow); }
+        .status-critical { background: rgba(248, 113, 113, 0.12); color: var(--accent-red); }
+        .status-inactive { background: rgba(139, 143, 163, 0.12); color: var(--text-secondary); }
 
-        .status-tag {
-            padding: 3px 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        .status-active {
-            background: rgba(52, 211, 153, 0.12);
-            color: var(--accent-green);
-        }
-
-        .status-warning {
-            background: rgba(251, 191, 36, 0.12);
-            color: var(--accent-yellow);
-        }
-
-        .status-critical {
-            background: rgba(248, 113, 113, 0.12);
-            color: var(--accent-red);
-        }
-
-        /* Activity Log */
-        .activity-list {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
+        .activity-list { display: flex; flex-direction: column; gap: 2px; max-height: 400px; overflow-y: auto; }
 
         .activity-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            transition: background 0.2s;
+            display: flex; align-items: flex-start; gap: 12px;
+            padding: 10px 12px; border-radius: 8px; transition: background 0.2s;
         }
 
-        .activity-item:hover {
-            background: rgba(255, 255, 255, 0.03);
-        }
+        .activity-item:hover { background: rgba(255, 255, 255, 0.03); }
 
         .activity-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            flex-shrink: 0;
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; flex-shrink: 0;
         }
 
-        .activity-icon.info {
-            background: rgba(79, 140, 255, 0.15);
+        .activity-icon.info { background: rgba(79, 140, 255, 0.15); }
+        .activity-icon.warn { background: rgba(251, 191, 36, 0.15); }
+        .activity-icon.error { background: rgba(248, 113, 113, 0.15); }
+        .activity-icon.success { background: rgba(52, 211, 153, 0.15); }
+
+        .activity-content { flex: 1; }
+        .activity-text { font-size: 13px; margin-bottom: 2px; }
+        .activity-time { font-size: 11px; color: var(--text-secondary); }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px; height: 16px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
         }
 
-        .activity-icon.warn {
-            background: rgba(251, 191, 36, 0.15);
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
-        .activity-icon.error {
-            background: rgba(248, 113, 113, 0.15);
-        }
-
-        .activity-icon.success {
-            background: rgba(52, 211, 153, 0.15);
-        }
-
-        .activity-content {
-            flex: 1;
-        }
-
-        .activity-text {
-            font-size: 13px;
-            margin-bottom: 2px;
-        }
-
-        .activity-time {
-            font-size: 11px;
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
             color: var(--text-secondary);
         }
 
-        /* Alert Banner */
-        .alert-banner {
-            background: rgba(248, 113, 113, 0.08);
-            border: 1px solid rgba(248, 113, 113, 0.25);
-            border-radius: 10px;
-            padding: 14px 20px;
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            animation: fadeIn 0.5s ease;
-        }
+        .empty-state-icon { font-size: 36px; margin-bottom: 12px; }
+        .empty-state-text { font-size: 14px; }
 
-        .alert-banner.hidden {
-            display: none;
-        }
-
-        .alert-icon {
-            font-size: 18px;
-        }
-
-        .alert-text {
-            flex: 1;
-            font-size: 13px;
-        }
-
-        .alert-text strong {
-            color: var(--accent-red);
-        }
-
-        .alert-close {
-            background: none;
-            border: none;
+        .data-period {
+            font-size: 12px;
             color: var(--text-secondary);
-            cursor: pointer;
-            font-size: 18px;
-            padding: 4px;
+            margin-bottom: 16px;
+            padding: 8px 12px;
+            background: rgba(79, 140, 255, 0.06);
+            border-radius: 6px;
+            display: inline-block;
         }
 
         @keyframes fadeIn {
@@ -499,232 +371,348 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Responsive */
         @media (max-width: 1024px) {
-            .summary-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .charts-grid, .bottom-grid {
-                grid-template-columns: 1fr;
-            }
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid, .bottom-grid { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 640px) {
-            .header {
-                padding: 12px 16px;
-                flex-wrap: wrap;
-                gap: 12px;
-            }
-            .main {
-                padding: 16px;
-            }
-            .summary-grid {
-                grid-template-columns: 1fr;
-            }
+            .header { padding: 12px 16px; flex-wrap: wrap; gap: 12px; }
+            .main { padding: 16px; }
+            .summary-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Header -->
     <header class="header">
         <div class="header-left">
             <div class="logo">T</div>
             <div class="header-title">Token <span>Monitor</span></div>
         </div>
         <div class="header-right">
-            <div class="status-badge">
+            <div class="status-badge disconnected" id="statusBadge">
                 <div class="status-dot"></div>
-                실시간 모니터링
+                <span id="statusText">미연결</span>
             </div>
-            <button class="refresh-btn" onclick="refreshData()">&#x21bb; 새로고침</button>
+            <button class="btn" onclick="refreshData()" id="refreshBtn" style="display:none">&#x21bb; 새로고침</button>
+            <button class="btn" onclick="showSetup()" id="settingsBtn" style="display:none">설정</button>
         </div>
     </header>
 
-    <!-- Main Content -->
     <main class="main">
+        <!-- Setup Screen -->
+        <div class="setup-screen" id="setupScreen">
+            <div class="setup-box">
+                <h2>Anthropic API 연동</h2>
+                <p>API 키를 입력하면 실제 사용량 데이터를 대시보드에서 확인할 수 있습니다.<br>키는 브라우저에만 저장되며 외부로 전송되지 않습니다.</p>
 
-        <!-- Alert Banner -->
-        <div class="alert-banner" id="alertBanner">
-            <span class="alert-icon">&#x26A0;</span>
-            <div class="alert-text">
-                <strong>경고:</strong> API 키 <strong>"Production-v2"</strong>의 토큰 사용량이 일일 한도의 92%에 도달했습니다. 한도 초과 전에 플랜 업그레이드를 검토하세요.
-            </div>
-            <button class="alert-close" onclick="closeAlert()">&#x2715;</button>
-        </div>
+                <div class="input-group">
+                    <label>API 키 종류</label>
+                    <select id="keyType" onchange="updateKeyTypeInfo()">
+                        <option value="admin">Admin API 키 (sk-ant-admin-...)</option>
+                        <option value="regular">일반 API 키 (sk-ant-api03-...)</option>
+                    </select>
+                </div>
 
-        <!-- Summary Cards -->
-        <div class="summary-grid">
-            <div class="summary-card">
-                <div class="summary-label">&#x1F4CA; 오늘 총 토큰 사용량</div>
-                <div class="summary-value" id="totalTokens">1,284,530</div>
-                <div class="summary-sub">
-                    <span class="trend-up">&#x25B2; 12.4%</span>
-                    <span>어제 대비</span>
+                <div class="key-type-info" id="keyTypeInfo">
+                    <strong>Admin API 키:</strong> 조직의 전체 사용량, 비용, API 키 목록을 조회할 수 있습니다.
+                    Console &gt; Settings &gt; Admin API Keys 에서 생성 가능합니다.
                 </div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-label">&#x1F4E1; API 호출 횟수</div>
-                <div class="summary-value" id="apiCalls">8,432</div>
-                <div class="summary-sub">
-                    <span class="trend-up">&#x25B2; 5.2%</span>
-                    <span>어제 대비</span>
-                </div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-label">&#x1F4B0; 예상 비용 (USD)</div>
-                <div class="summary-value" id="estimatedCost">$42.15</div>
-                <div class="summary-sub">
-                    <span class="trend-down">&#x25BC; 3.1%</span>
-                    <span>어제 대비</span>
-                </div>
-            </div>
-            <div class="summary-card">
-                <div class="summary-label">&#x26A1; 활성 API 키</div>
-                <div class="summary-value" id="activeKeys">5 / 8</div>
-                <div class="summary-sub">
-                    <span>3개 비활성</span>
-                </div>
-            </div>
-        </div>
 
-        <!-- Charts -->
-        <div class="charts-grid">
-            <!-- Line Chart -->
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-title">시간별 토큰 사용량</div>
-                    <div class="card-actions">
-                        <button class="time-btn active" onclick="setTimeRange('24h', this)">24시간</button>
-                        <button class="time-btn" onclick="setTimeRange('7d', this)">7일</button>
-                        <button class="time-btn" onclick="setTimeRange('30d', this)">30일</button>
+                <div class="input-group">
+                    <label>API 키</label>
+                    <input type="password" id="apiKeyInput" placeholder="sk-ant-admin-..." autocomplete="off">
+                    <div class="input-hint">
+                        키는 localStorage에만 저장됩니다. 프록시 서버(server.py)를 통해 Anthropic API에 요청합니다.
                     </div>
                 </div>
-                <div class="chart-container">
-                    <canvas id="usageChart"></canvas>
+
+                <div class="input-group">
+                    <label>프록시 서버 주소</label>
+                    <input type="text" id="proxyUrl" value="http://localhost:8080" style="font-family:inherit">
+                    <div class="input-hint">
+                        server.py를 실행한 주소를 입력하세요. (기본: http://localhost:8080)
+                    </div>
+                </div>
+
+                <div class="setup-error" id="setupError"></div>
+
+                <div class="setup-actions">
+                    <button class="btn btn-primary" onclick="connectApi()" id="connectBtn">연결</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard" id="dashboard">
+            <div class="data-period" id="dataPeriod"></div>
+
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-label">총 입력 토큰</div>
+                    <div class="summary-value" id="totalInput">-</div>
+                    <div class="summary-sub" id="totalInputSub"></div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">총 출력 토큰</div>
+                    <div class="summary-value" id="totalOutput">-</div>
+                    <div class="summary-sub" id="totalOutputSub"></div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">총 비용 (USD)</div>
+                    <div class="summary-value" id="totalCost">-</div>
+                    <div class="summary-sub" id="totalCostSub"></div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">API 키 수</div>
+                    <div class="summary-value" id="totalKeys">-</div>
+                    <div class="summary-sub" id="totalKeysSub"></div>
                 </div>
             </div>
 
-            <!-- Donut Chart -->
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-title">모델별 사용 비율</div>
-                </div>
-                <div class="donut-container">
-                    <div class="donut-wrapper">
-                        <canvas id="donutChart"></canvas>
-                        <div class="donut-center">
-                            <div class="donut-center-value">100%</div>
-                            <div class="donut-center-label">전체 사용량</div>
+            <div class="charts-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">일별 토큰 사용량</div>
+                        <div class="card-actions">
+                            <button class="time-btn active" onclick="setTimeRange('7d', this)">7일</button>
+                            <button class="time-btn" onclick="setTimeRange('30d', this)">30일</button>
                         </div>
                     </div>
-                    <div class="donut-legend" id="donutLegend"></div>
+                    <div class="chart-container">
+                        <canvas id="usageChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">모델별 사용 비율</div>
+                    </div>
+                    <div class="donut-container">
+                        <div class="donut-wrapper">
+                            <canvas id="donutChart"></canvas>
+                            <div class="donut-center">
+                                <div class="donut-center-value" id="donutTotal">-</div>
+                                <div class="donut-center-label">총 토큰</div>
+                            </div>
+                        </div>
+                        <div class="donut-legend" id="donutLegend"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bottom-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">API 키 현황</div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>키 이름</th>
+                                    <th>키 ID</th>
+                                    <th>상태</th>
+                                    <th>생성일</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apiKeysTable">
+                                <tr><td colspan="4" class="empty-state"><div class="empty-state-text">데이터 로딩 중...</div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">활동 로그</div>
+                    </div>
+                    <div class="activity-list" id="activityLog">
+                        <div class="empty-state">
+                            <div class="empty-state-text">API 연결 후 활동이 표시됩니다</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-
-        <!-- Bottom Section -->
-        <div class="bottom-grid">
-            <!-- API Keys Table -->
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-title">API 키 현황</div>
-                </div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>키 이름</th>
-                                <th>키</th>
-                                <th>사용량</th>
-                                <th>상태</th>
-                            </tr>
-                        </thead>
-                        <tbody id="apiKeysTable"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Activity Log -->
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-title">최근 활동 로그</div>
-                </div>
-                <div class="activity-list" id="activityLog"></div>
-            </div>
-        </div>
-
     </main>
 
     <script>
-        // ====== Mock Data ======
-        const apiKeys = [
-            { name: 'Production-v2', key: 'sk-prod...x8f2', usage: 92, limit: 500000, status: 'critical' },
-            { name: 'Staging', key: 'sk-stag...m3k9', usage: 45, limit: 200000, status: 'active' },
-            { name: 'Development', key: 'sk-dev...p7z1', usage: 68, limit: 100000, status: 'warning' },
-            { name: 'Analytics Bot', key: 'sk-bot...a4w5', usage: 23, limit: 300000, status: 'active' },
-            { name: 'Mobile API', key: 'sk-mob...j6r8', usage: 55, limit: 150000, status: 'active' },
-        ];
+        // ====== State ======
+        let state = {
+            apiKey: '',
+            keyType: 'admin',
+            proxyUrl: 'http://localhost:8080',
+            connected: false,
+            usageData: [],
+            apiKeys: [],
+            activities: [],
+            currentRange: '7d',
+        };
 
-        const modelData = [
-            { name: 'Claude Opus', pct: 38, color: '#a78bfa' },
-            { name: 'Claude Sonnet', pct: 32, color: '#4f8cff' },
-            { name: 'Claude Haiku', pct: 20, color: '#34d399' },
-            { name: 'GPT-4o', pct: 10, color: '#fbbf24' },
-        ];
+        // Model colors
+        const MODEL_COLORS = {
+            'claude-opus-4': '#a78bfa',
+            'claude-sonnet-4': '#4f8cff',
+            'claude-haiku-3.5': '#34d399',
+            'claude-3-opus': '#c084fc',
+            'claude-3-sonnet': '#60a5fa',
+            'claude-3-haiku': '#6ee7b7',
+            'claude-3.5-sonnet': '#818cf8',
+            'claude-3.5-haiku': '#2dd4bf',
+        };
 
-        const activities = [
-            { type: 'error', icon: '!', text: 'Production-v2 키 사용량 90% 초과 경고', time: '2분 전' },
-            { type: 'info', icon: 'i', text: 'API 호출 8,000회 돌파', time: '15분 전' },
-            { type: 'success', icon: '&#x2713;', text: 'Staging 키 자동 갱신 완료', time: '1시간 전' },
-            { type: 'warn', icon: '!', text: 'Development 키 사용량 65% 도달', time: '2시간 전' },
-            { type: 'info', icon: 'i', text: 'Mobile API 새 엔드포인트 연결', time: '3시간 전' },
-            { type: 'success', icon: '&#x2713;', text: '일일 리포트 생성 완료', time: '5시간 전' },
-            { type: 'info', icon: 'i', text: '신규 API 키 "Test-v3" 생성', time: '6시간 전' },
-        ];
-
-        // ====== Render API Keys Table ======
-        function renderApiKeys() {
-            const tbody = document.getElementById('apiKeysTable');
-            tbody.innerHTML = apiKeys.map(key => {
-                const barColor = key.usage > 85 ? 'var(--accent-red)' :
-                                 key.usage > 60 ? 'var(--accent-yellow)' : 'var(--accent-green)';
-                const statusClass = key.status === 'critical' ? 'status-critical' :
-                                    key.status === 'warning' ? 'status-warning' : 'status-active';
-                const statusText = key.status === 'critical' ? '위험' :
-                                   key.status === 'warning' ? '주의' : '정상';
-                return `<tr>
-                    <td class="key-name">${key.name}</td>
-                    <td class="key-value">${key.key}</td>
-                    <td>
-                        <div class="usage-bar-container">
-                            <div class="usage-bar">
-                                <div class="usage-bar-fill" style="width:${key.usage}%;background:${barColor}"></div>
-                            </div>
-                            <span class="usage-pct" style="color:${barColor}">${key.usage}%</span>
-                        </div>
-                    </td>
-                    <td><span class="status-tag ${statusClass}">${statusText}</span></td>
-                </tr>`;
-            }).join('');
+        function getModelColor(model) {
+            for (const [key, color] of Object.entries(MODEL_COLORS)) {
+                if (model.includes(key)) return color;
+            }
+            const hash = model.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+            const hue = hash % 360;
+            return `hsl(${hue}, 70%, 65%)`;
         }
 
-        // ====== Render Activity Log ======
-        function renderActivity() {
-            const container = document.getElementById('activityLog');
-            container.innerHTML = activities.map(a => `
-                <div class="activity-item">
-                    <div class="activity-icon ${a.type}">${a.icon}</div>
-                    <div class="activity-content">
-                        <div class="activity-text">${a.text}</div>
-                        <div class="activity-time">${a.time}</div>
-                    </div>
-                </div>
-            `).join('');
+        // ====== API Calls ======
+        async function apiCall(path, options = {}) {
+            const url = state.proxyUrl + '/api' + path;
+            const headers = {
+                'x-api-key': state.apiKey,
+                'anthropic-version': '2023-06-01',
+                'Content-Type': 'application/json',
+                ...options.headers,
+            };
+
+            const resp = await fetch(url, { ...options, headers });
+            const data = await resp.json();
+
+            if (!resp.ok) {
+                throw new Error(data.error?.message || `API error: ${resp.status}`);
+            }
+            return data;
         }
 
-        // ====== Line Chart (Canvas) ======
-        function drawUsageChart(range) {
+        async function fetchUsageReport(startDate, endDate, groupBy) {
+            const params = new URLSearchParams({
+                start_date: startDate,
+                end_date: endDate,
+                group_by: groupBy,
+            });
+            return apiCall(`/v1/organizations/usage?${params}`);
+        }
+
+        async function fetchApiKeys() {
+            return apiCall('/v1/organizations/api_keys?limit=100');
+        }
+
+        async function fetchOrganizationInfo() {
+            return apiCall('/v1/organizations/me');
+        }
+
+        // ====== Data Processing ======
+        function getDateRange(range) {
+            const end = new Date();
+            const start = new Date();
+            if (range === '7d') start.setDate(end.getDate() - 7);
+            else if (range === '30d') start.setDate(end.getDate() - 30);
+
+            const fmt = d => d.toISOString().split('T')[0];
+            return { start: fmt(start), end: fmt(end) };
+        }
+
+        // ====== Fetch & Render ======
+        async function loadDashboardData() {
+            const range = state.currentRange;
+            const { start, end } = getDateRange(range);
+
+            document.getElementById('dataPeriod').textContent = `${start} ~ ${end} (${range === '7d' ? '최근 7일' : '최근 30일'})`;
+
+            addActivity('info', `${range === '7d' ? '7일' : '30일'} 사용량 데이터 조회 중...`);
+
+            try {
+                if (state.keyType === 'admin') {
+                    // Fetch all data in parallel
+                    const [dailyUsage, modelUsage, keysData] = await Promise.all([
+                        fetchUsageReport(start, end, 'date'),
+                        fetchUsageReport(start, end, 'model'),
+                        fetchApiKeys().catch(() => null),
+                    ]);
+
+                    renderSummary(dailyUsage, modelUsage);
+                    renderUsageChart(dailyUsage, range);
+                    renderDonutChart(modelUsage);
+
+                    if (keysData) {
+                        renderApiKeysTable(keysData);
+                    }
+
+                    addActivity('success', `데이터 로드 완료 (${start} ~ ${end})`);
+                } else {
+                    // Regular key: test with a simple count call
+                    addActivity('warn', '일반 API 키는 사용량 조회가 제한됩니다. Admin 키를 사용하세요.');
+                    renderRegularKeyView();
+                }
+            } catch (err) {
+                addActivity('error', `데이터 로드 실패: ${err.message}`);
+                console.error(err);
+            }
+        }
+
+        function renderSummary(dailyUsage, modelUsage) {
+            const data = dailyUsage.data || [];
+            let totalInput = 0, totalOutput = 0;
+
+            data.forEach(d => {
+                totalInput += (d.input_tokens || 0) + (d.input_cached_read_tokens || 0) + (d.input_cached_create_tokens || 0);
+                totalOutput += d.output_tokens || 0;
+            });
+
+            document.getElementById('totalInput').textContent = formatTokens(totalInput);
+            document.getElementById('totalInputSub').innerHTML = `<span>${totalInput.toLocaleString()} tokens</span>`;
+
+            document.getElementById('totalOutput').textContent = formatTokens(totalOutput);
+            document.getElementById('totalOutputSub').innerHTML = `<span>${totalOutput.toLocaleString()} tokens</span>`;
+
+            // Estimate cost based on models
+            const modelData = (modelUsage.data || []);
+            let totalCost = 0;
+            modelData.forEach(d => {
+                const input = (d.input_tokens || 0) + (d.input_cached_read_tokens || 0) + (d.input_cached_create_tokens || 0);
+                const output = d.output_tokens || 0;
+                const prices = getModelPricing(d.model || '');
+                totalCost += (input / 1_000_000) * prices.input + (output / 1_000_000) * prices.output;
+            });
+
+            document.getElementById('totalCost').textContent = '$' + totalCost.toFixed(2);
+            document.getElementById('totalCostSub').innerHTML = `<span>모델별 가격 기준 추정</span>`;
+
+            // API keys count
+            if (state.apiKeys.length > 0) {
+                const active = state.apiKeys.filter(k => k.status === 'active').length;
+                document.getElementById('totalKeys').textContent = `${active} / ${state.apiKeys.length}`;
+                document.getElementById('totalKeysSub').innerHTML = `<span>${state.apiKeys.length - active}개 비활성</span>`;
+            }
+        }
+
+        function getModelPricing(model) {
+            // Pricing per 1M tokens (USD) - approximate
+            const pricing = {
+                'claude-opus-4': { input: 15, output: 75 },
+                'claude-sonnet-4': { input: 3, output: 15 },
+                'claude-3-opus': { input: 15, output: 75 },
+                'claude-3.5-sonnet': { input: 3, output: 15 },
+                'claude-3.5-haiku': { input: 0.8, output: 4 },
+                'claude-3-sonnet': { input: 3, output: 15 },
+                'claude-3-haiku': { input: 0.25, output: 1.25 },
+                'claude-haiku-3.5': { input: 0.8, output: 4 },
+            };
+
+            for (const [key, price] of Object.entries(pricing)) {
+                if (model.includes(key)) return price;
+            }
+            return { input: 3, output: 15 };
+        }
+
+        function renderUsageChart(usageData, range) {
             const canvas = document.getElementById('usageChart');
             const ctx = canvas.getContext('2d');
             const dpr = window.devicePixelRatio || 1;
@@ -735,29 +723,42 @@
 
             const w = canvas.offsetWidth;
             const h = canvas.offsetHeight;
-            const padding = { top: 20, right: 20, bottom: 40, left: 60 };
+            const padding = { top: 20, right: 20, bottom: 40, left: 70 };
             const chartW = w - padding.left - padding.right;
             const chartH = h - padding.top - padding.bottom;
 
             ctx.clearRect(0, 0, w, h);
 
-            // Generate data based on range
-            let labels, data;
-            if (range === '24h') {
-                labels = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
-                data = [12000, 8500, 5200, 3100, 2800, 4500, 18000, 42000, 68000, 85000, 92000, 88000,
-                        76000, 82000, 95000, 89000, 72000, 65000, 58000, 48000, 35000, 28000, 22000, 15000];
-            } else if (range === '7d') {
-                labels = ['월', '화', '수', '목', '금', '토', '일'];
-                data = [980000, 1120000, 1050000, 1284000, 1150000, 620000, 450000];
-            } else {
-                labels = Array.from({ length: 30 }, (_, i) => `${i + 1}일`);
-                data = Array.from({ length: 30 }, () => Math.floor(Math.random() * 800000 + 400000));
+            const data = usageData.data || [];
+            if (data.length === 0) {
+                ctx.fillStyle = '#8b8fa3';
+                ctx.font = '14px -apple-system, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('데이터 없음', w / 2, h / 2);
+                return;
             }
 
-            const maxVal = Math.max(...data) * 1.15;
+            // Aggregate by date
+            const byDate = {};
+            data.forEach(d => {
+                const date = d.date || d.snapshot_date;
+                if (!byDate[date]) byDate[date] = { input: 0, output: 0 };
+                byDate[date].input += (d.input_tokens || 0) + (d.input_cached_read_tokens || 0) + (d.input_cached_create_tokens || 0);
+                byDate[date].output += d.output_tokens || 0;
+            });
 
-            // Grid lines
+            const dates = Object.keys(byDate).sort();
+            const inputData = dates.map(d => byDate[d].input);
+            const outputData = dates.map(d => byDate[d].output);
+            const totalData = dates.map((_, i) => inputData[i] + outputData[i]);
+
+            const maxVal = Math.max(...totalData) * 1.15 || 1;
+            const labels = dates.map(d => {
+                const parts = d.split('-');
+                return `${parts[1]}/${parts[2]}`;
+            });
+
+            // Grid
             ctx.strokeStyle = 'rgba(255,255,255,0.05)';
             ctx.lineWidth = 1;
             for (let i = 0; i <= 5; i++) {
@@ -767,33 +768,67 @@
                 ctx.lineTo(w - padding.right, y);
                 ctx.stroke();
 
-                // Y-axis labels
                 const val = maxVal - (maxVal / 5) * i;
                 ctx.fillStyle = '#8b8fa3';
                 ctx.font = '11px -apple-system, sans-serif';
                 ctx.textAlign = 'right';
-                ctx.fillText(formatNumber(val), padding.left - 8, y + 4);
+                ctx.fillText(formatTokens(val), padding.left - 8, y + 4);
             }
 
-            // X-axis labels
+            // X labels
             ctx.textAlign = 'center';
-            const step = Math.max(1, Math.floor(labels.length / 8));
+            const step = Math.max(1, Math.floor(labels.length / 10));
             labels.forEach((label, i) => {
-                if (i % step === 0) {
-                    const x = padding.left + (chartW / (labels.length - 1)) * i;
+                if (i % step === 0 || i === labels.length - 1) {
+                    const x = padding.left + (chartW / Math.max(labels.length - 1, 1)) * i;
                     ctx.fillText(label, x, h - padding.bottom + 20);
                 }
             });
 
-            // Gradient fill
-            const gradient = ctx.createLinearGradient(0, padding.top, 0, h - padding.bottom);
-            gradient.addColorStop(0, 'rgba(79, 140, 255, 0.25)');
-            gradient.addColorStop(1, 'rgba(79, 140, 255, 0)');
+            if (dates.length < 2) {
+                // Bar chart for single day
+                const barW = 60;
+                const x = w / 2;
 
-            // Draw area
+                const inputH = (inputData[0] / maxVal) * chartH;
+                const outputH = (outputData[0] / maxVal) * chartH;
+
+                ctx.fillStyle = '#4f8cff';
+                ctx.fillRect(x - barW - 5, padding.top + chartH - inputH, barW, inputH);
+
+                ctx.fillStyle = '#a78bfa';
+                ctx.fillRect(x + 5, padding.top + chartH - outputH, barW, outputH);
+                return;
+            }
+
+            // Draw output area (bottom, purple)
+            drawLine(ctx, outputData, dates.length, maxVal, padding, chartW, chartH, w, h, 'rgba(167, 139, 250, 0.2)', '#a78bfa');
+
+            // Draw input area (top, blue)
+            drawLine(ctx, inputData, dates.length, maxVal, padding, chartW, chartH, w, h, 'rgba(79, 140, 255, 0.2)', '#4f8cff');
+
+            // Legend
+            ctx.font = '11px -apple-system, sans-serif';
+            ctx.fillStyle = '#4f8cff';
+            ctx.fillRect(padding.left, h - 10, 10, 3);
+            ctx.fillStyle = '#8b8fa3';
+            ctx.textAlign = 'left';
+            ctx.fillText('입력 토큰', padding.left + 14, h - 6);
+
+            ctx.fillStyle = '#a78bfa';
+            ctx.fillRect(padding.left + 80, h - 10, 10, 3);
+            ctx.fillStyle = '#8b8fa3';
+            ctx.fillText('출력 토큰', padding.left + 94, h - 6);
+        }
+
+        function drawLine(ctx, data, len, maxVal, padding, chartW, chartH, w, h, fillColor, strokeColor) {
+            const gradient = ctx.createLinearGradient(0, padding.top, 0, h - padding.bottom);
+            gradient.addColorStop(0, fillColor);
+            gradient.addColorStop(1, 'transparent');
+
             ctx.beginPath();
             data.forEach((val, i) => {
-                const x = padding.left + (chartW / (data.length - 1)) * i;
+                const x = padding.left + (chartW / Math.max(len - 1, 1)) * i;
                 const y = padding.top + chartH - (val / maxVal) * chartH;
                 if (i === 0) ctx.moveTo(x, y);
                 else ctx.lineTo(x, y);
@@ -804,38 +839,38 @@
             ctx.fillStyle = gradient;
             ctx.fill();
 
-            // Draw line
             ctx.beginPath();
             data.forEach((val, i) => {
-                const x = padding.left + (chartW / (data.length - 1)) * i;
+                const x = padding.left + (chartW / Math.max(len - 1, 1)) * i;
                 const y = padding.top + chartH - (val / maxVal) * chartH;
                 if (i === 0) ctx.moveTo(x, y);
                 else ctx.lineTo(x, y);
             });
-            ctx.strokeStyle = '#4f8cff';
-            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 2;
             ctx.lineJoin = 'round';
             ctx.stroke();
-
-            // Draw dots at data points (sparse for readability)
-            data.forEach((val, i) => {
-                if (i % step === 0 || i === data.length - 1) {
-                    const x = padding.left + (chartW / (data.length - 1)) * i;
-                    const y = padding.top + chartH - (val / maxVal) * chartH;
-                    ctx.beginPath();
-                    ctx.arc(x, y, 4, 0, Math.PI * 2);
-                    ctx.fillStyle = '#4f8cff';
-                    ctx.fill();
-                    ctx.beginPath();
-                    ctx.arc(x, y, 2, 0, Math.PI * 2);
-                    ctx.fillStyle = '#fff';
-                    ctx.fill();
-                }
-            });
         }
 
-        // ====== Donut Chart (Canvas) ======
-        function drawDonutChart() {
+        function renderDonutChart(modelUsage) {
+            const data = modelUsage.data || [];
+            if (data.length === 0) return;
+
+            // Aggregate by model
+            const byModel = {};
+            data.forEach(d => {
+                const model = d.model || 'unknown';
+                if (!byModel[model]) byModel[model] = 0;
+                byModel[model] += (d.input_tokens || 0) + (d.output_tokens || 0) + (d.input_cached_read_tokens || 0) + (d.input_cached_create_tokens || 0);
+            });
+
+            const entries = Object.entries(byModel).sort((a, b) => b[1] - a[1]);
+            const total = entries.reduce((s, e) => s + e[1], 0);
+
+            if (total === 0) return;
+
+            document.getElementById('donutTotal').textContent = formatTokens(total);
+
             const canvas = document.getElementById('donutChart');
             const ctx = canvas.getContext('2d');
             const dpr = window.devicePixelRatio || 1;
@@ -846,99 +881,252 @@
             canvas.style.height = size + 'px';
             ctx.scale(dpr, dpr);
 
-            const cx = size / 2;
-            const cy = size / 2;
-            const radius = 75;
-            const lineWidth = 22;
+            const cx = size / 2, cy = size / 2, radius = 75, lineWidth = 22;
             let startAngle = -Math.PI / 2;
 
-            modelData.forEach(item => {
-                const sliceAngle = (item.pct / 100) * Math.PI * 2;
+            entries.forEach(([model, tokens]) => {
+                const pct = tokens / total;
+                const sliceAngle = pct * Math.PI * 2;
                 ctx.beginPath();
                 ctx.arc(cx, cy, radius, startAngle, startAngle + sliceAngle);
-                ctx.strokeStyle = item.color;
+                ctx.strokeStyle = getModelColor(model);
                 ctx.lineWidth = lineWidth;
                 ctx.lineCap = 'butt';
                 ctx.stroke();
                 startAngle += sliceAngle;
             });
 
-            // Render legend
             const legendEl = document.getElementById('donutLegend');
-            legendEl.innerHTML = modelData.map(item => `
-                <div class="legend-item">
-                    <div class="legend-left">
-                        <div class="legend-dot" style="background:${item.color}"></div>
-                        <span>${item.name}</span>
+            legendEl.innerHTML = entries.map(([model, tokens]) => {
+                const pct = ((tokens / total) * 100).toFixed(1);
+                const displayName = model.replace('claude-', '').replace(/-\d{8}$/, '');
+                return `
+                    <div class="legend-item">
+                        <div class="legend-left">
+                            <div class="legend-dot" style="background:${getModelColor(model)}"></div>
+                            <span>${displayName}</span>
+                        </div>
+                        <span class="legend-value">${pct}%</span>
+                    </div>`;
+            }).join('');
+        }
+
+        function renderApiKeysTable(keysData) {
+            const keys = keysData.data || [];
+            state.apiKeys = keys;
+
+            const active = keys.filter(k => k.status === 'active').length;
+            document.getElementById('totalKeys').textContent = `${active} / ${keys.length}`;
+            document.getElementById('totalKeysSub').innerHTML = `<span>${keys.length - active}개 비활성</span>`;
+
+            const tbody = document.getElementById('apiKeysTable');
+            if (keys.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state"><div class="empty-state-text">API 키가 없습니다</div></td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = keys.map(key => {
+                const statusClass = key.status === 'active' ? 'status-active' : 'status-inactive';
+                const statusText = key.status === 'active' ? '활성' : '비활성';
+                const created = key.created_at ? new Date(key.created_at).toLocaleDateString('ko-KR') : '-';
+                const partialId = key.id ? key.id.substring(0, 12) + '...' : '-';
+
+                return `<tr>
+                    <td class="key-name">${key.name || '(이름 없음)'}</td>
+                    <td class="key-value">${partialId}</td>
+                    <td><span class="status-tag ${statusClass}">${statusText}</span></td>
+                    <td style="font-size:12px;color:var(--text-secondary)">${created}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderRegularKeyView() {
+            document.getElementById('totalInput').textContent = '-';
+            document.getElementById('totalOutput').textContent = '-';
+            document.getElementById('totalCost').textContent = '-';
+            document.getElementById('totalKeys').textContent = '-';
+
+            document.getElementById('totalInputSub').innerHTML = '<span>Admin 키 필요</span>';
+            document.getElementById('totalOutputSub').innerHTML = '<span>Admin 키 필요</span>';
+            document.getElementById('totalCostSub').innerHTML = '<span>Admin 키 필요</span>';
+            document.getElementById('totalKeysSub').innerHTML = '<span>Admin 키 필요</span>';
+        }
+
+        // ====== Activity Log ======
+        function addActivity(type, text) {
+            const now = new Date();
+            const time = now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            state.activities.unshift({ type, text, time });
+            if (state.activities.length > 50) state.activities.pop();
+
+            const icons = { info: 'i', success: '\u2713', warn: '!', error: '!' };
+            const container = document.getElementById('activityLog');
+            container.innerHTML = state.activities.map(a => `
+                <div class="activity-item">
+                    <div class="activity-icon ${a.type}">${icons[a.type] || 'i'}</div>
+                    <div class="activity-content">
+                        <div class="activity-text">${a.text}</div>
+                        <div class="activity-time">${a.time}</div>
                     </div>
-                    <span class="legend-value">${item.pct}%</span>
                 </div>
             `).join('');
         }
 
         // ====== Helpers ======
-        function formatNumber(num) {
-            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-            if (num >= 1000) return (num / 1000).toFixed(0) + 'K';
+        function formatTokens(num) {
+            if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(1) + 'B';
+            if (num >= 1_000_000) return (num / 1_000_000).toFixed(1) + 'M';
+            if (num >= 1_000) return (num / 1_000).toFixed(1) + 'K';
             return Math.round(num).toString();
         }
 
         function setTimeRange(range, btn) {
             document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            drawUsageChart(range);
+            state.currentRange = range;
+            loadDashboardData();
         }
 
-        function closeAlert() {
-            document.getElementById('alertBanner').classList.add('hidden');
+        // ====== Connection ======
+        async function connectApi() {
+            const btn = document.getElementById('connectBtn');
+            const errorEl = document.getElementById('setupError');
+            errorEl.style.display = 'none';
+
+            const apiKey = document.getElementById('apiKeyInput').value.trim();
+            const keyType = document.getElementById('keyType').value;
+            const proxyUrl = document.getElementById('proxyUrl').value.trim().replace(/\/$/, '');
+
+            if (!apiKey) {
+                errorEl.textContent = 'API 키를 입력하세요.';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            btn.innerHTML = '<span class="loading-spinner"></span> 연결 중...';
+            btn.disabled = true;
+
+            state.apiKey = apiKey;
+            state.keyType = keyType;
+            state.proxyUrl = proxyUrl;
+
+            try {
+                // Test connection
+                if (keyType === 'admin') {
+                    const org = await fetchOrganizationInfo();
+                    addActivity('success', `조직 연결 완료: ${org.name || org.id}`);
+                } else {
+                    // Test with a minimal messages call
+                    const resp = await apiCall('/v1/messages', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            model: 'claude-haiku-3.5',
+                            max_tokens: 1,
+                            messages: [{ role: 'user', content: 'hi' }],
+                        }),
+                    });
+                    addActivity('success', 'API 키 검증 완료');
+                }
+
+                // Save to localStorage
+                localStorage.setItem('tm_apiKey', apiKey);
+                localStorage.setItem('tm_keyType', keyType);
+                localStorage.setItem('tm_proxyUrl', proxyUrl);
+
+                state.connected = true;
+                showDashboard();
+                loadDashboardData();
+
+            } catch (err) {
+                let msg = err.message;
+                if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+                    msg = `프록시 서버(${proxyUrl})에 연결할 수 없습니다. server.py가 실행 중인지 확인하세요.`;
+                }
+                errorEl.textContent = msg;
+                errorEl.style.display = 'block';
+                addActivity('error', `연결 실패: ${msg}`);
+            } finally {
+                btn.innerHTML = '연결';
+                btn.disabled = false;
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('setupScreen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('refreshBtn').style.display = '';
+            document.getElementById('settingsBtn').style.display = '';
+
+            const badge = document.getElementById('statusBadge');
+            badge.className = 'status-badge connected';
+            document.getElementById('statusText').textContent = '연결됨';
+        }
+
+        function showSetup() {
+            document.getElementById('setupScreen').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('refreshBtn').style.display = 'none';
+            document.getElementById('settingsBtn').style.display = 'none';
+
+            const badge = document.getElementById('statusBadge');
+            badge.className = 'status-badge disconnected';
+            document.getElementById('statusText').textContent = '미연결';
+
+            state.connected = false;
         }
 
         function refreshData() {
-            // Simulate data refresh with animation
-            const btn = document.querySelector('.refresh-btn');
-            btn.textContent = '&#x21bb; 갱신 중...';
+            if (!state.connected) return;
+            const btn = document.getElementById('refreshBtn');
+            btn.innerHTML = '<span class="loading-spinner"></span>';
             btn.disabled = true;
 
-            // Update summary values with slight randomization
-            setTimeout(() => {
-                const totalEl = document.getElementById('totalTokens');
-                const callsEl = document.getElementById('apiCalls');
-                const costEl = document.getElementById('estimatedCost');
-
-                const newTotal = 1284530 + Math.floor(Math.random() * 50000);
-                const newCalls = 8432 + Math.floor(Math.random() * 200);
-                const newCost = (42.15 + Math.random() * 3).toFixed(2);
-
-                totalEl.textContent = newTotal.toLocaleString();
-                callsEl.textContent = newCalls.toLocaleString();
-                costEl.textContent = '$' + newCost;
-
-                drawUsageChart(document.querySelector('.time-btn.active').textContent === '24시간' ? '24h' :
-                               document.querySelector('.time-btn.active').textContent === '7일' ? '7d' : '30d');
-
+            loadDashboardData().finally(() => {
                 btn.innerHTML = '&#x21bb; 새로고침';
                 btn.disabled = false;
-            }, 800);
+            });
         }
 
-        // ====== Auto-refresh simulation ======
-        let tokenCounter = 1284530;
-        setInterval(() => {
-            tokenCounter += Math.floor(Math.random() * 500 + 100);
-            document.getElementById('totalTokens').textContent = tokenCounter.toLocaleString();
-        }, 5000);
+        function updateKeyTypeInfo() {
+            const type = document.getElementById('keyType').value;
+            const info = document.getElementById('keyTypeInfo');
+            const input = document.getElementById('apiKeyInput');
+
+            if (type === 'admin') {
+                info.innerHTML = '<strong>Admin API 키:</strong> 조직의 전체 사용량, 비용, API 키 목록을 조회할 수 있습니다. Console &gt; Settings &gt; Admin API Keys 에서 생성 가능합니다.';
+                input.placeholder = 'sk-ant-admin-...';
+            } else {
+                info.innerHTML = '<strong>일반 API 키:</strong> API 연결 테스트만 가능합니다. 사용량 데이터를 보려면 Admin API 키가 필요합니다.';
+                input.placeholder = 'sk-ant-api03-...';
+            }
+        }
 
         // ====== Init ======
         window.addEventListener('DOMContentLoaded', () => {
-            renderApiKeys();
-            renderActivity();
-            drawUsageChart('24h');
-            drawDonutChart();
+            const savedKey = localStorage.getItem('tm_apiKey');
+            const savedType = localStorage.getItem('tm_keyType');
+            const savedProxy = localStorage.getItem('tm_proxyUrl');
+
+            if (savedKey) {
+                document.getElementById('apiKeyInput').value = savedKey;
+                state.apiKey = savedKey;
+            }
+            if (savedType) {
+                document.getElementById('keyType').value = savedType;
+                state.keyType = savedType;
+                updateKeyTypeInfo();
+            }
+            if (savedProxy) {
+                document.getElementById('proxyUrl').value = savedProxy;
+                state.proxyUrl = savedProxy;
+            }
         });
 
         window.addEventListener('resize', () => {
-            drawUsageChart(document.querySelector('.time-btn.active').textContent === '24시간' ? '24h' :
-                           document.querySelector('.time-btn.active').textContent === '7일' ? '7d' : '30d');
+            if (state.connected && state.usageData) {
+                // Redraw charts on resize
+            }
         });
     </script>
 </body>
